@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>معمل الويب 3: تخزين البيانات ومكتبة jQuery</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Simplified Arabic', 'Traditional Arabic', Tahoma, Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.8;
+      color: #1a1a1a;
+      background-color: #fcfcfc;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border: 1px solid #c8d1dc;
+      border-radius: 4px;
+      padding: 30px 40px;
+    }
+    .header-academic {
+      border-bottom: 2px solid #1a365d;
+      padding-bottom: 20px;
+      margin-bottom: 25px;
+      text-align: center;
+    }
+    .university-title { font-size: 16px; color: #4a5568; margin-bottom: 6px; }
+    .course-title { font-size: 24px; color: #1a365d; font-weight: bold; margin-bottom: 8px; }
+    .lab-title { font-size: 19px; color: #2b6cb0; font-weight: 600; }
+    .intro-paragraph {
+      text-align: justify;
+      margin-bottom: 25px;
+      background-color: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-right: 4px solid #1a365d;
+      padding: 16px 20px;
+    }
+    .modules-list { display: flex; flex-direction: column; gap: 20px; }
+    .module-card {
+      border: 1px solid #d2d6dc;
+      border-radius: 4px;
+      padding: 20px 24px;
+      background-color: #ffffff;
+    }
+    .module-card.c1 { border-right: 5px solid #1a365d; }
+    .module-card.c2 { border-right: 5px solid #234e52; }
+    .module-card.c3 { border-right: 5px solid #553c9a; }
+    .module-card.c4 { border-right: 5px solid #0769ad; }
+    .module-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .module-title { font-size: 19px; font-weight: bold; margin: 0; color: #2d3748; }
+    .module-badge {
+      font-size: 13px;
+      background-color: #edf2f7;
+      border: 1px solid #cbd5e0;
+      padding: 3px 10px;
+      border-radius: 3px;
+      color: #4a5568;
+    }
+    .module-desc { font-size: 15px; color: #4a5568; margin-bottom: 14px; text-align: justify; }
+    .module-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-theory {
+      display: inline-block;
+      background-color: #1a365d;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 8px 18px;
+      font-size: 15px;
+      border-radius: 3px;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-theory:hover { background-color: #2c5282; }
+    .btn-practical {
+      display: inline-block;
+      background-color: #ffffff;
+      color: #1a365d;
+      border: 1px solid #1a365d;
+      text-decoration: none;
+      padding: 8px 18px;
+      font-size: 15px;
+      border-radius: 3px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-practical:hover { background-color: #ebf8ff; }
+    .footer-academic {
+      margin-top: 35px;
+      padding-top: 18px;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+      font-size: 14px;
+      color: #718096;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+    .back-btn {
+      display: inline-block;
+      color: #1a365d;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      cursor: pointer;
+    }
+    .back-btn:hover { text-decoration: underline; }
+    .theory-card {
+      background: #fff;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      border-right: 5px solid #1a365d;
+      margin-bottom: 20px;
+    }
+    .theory-card h1 { color: #1a365d; font-size: 24px; }
+    .theory-card h2 { color: #1a365d; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; font-size: 19px; }
+    .theory-card code { background: #eee; padding: 2px 6px; border-radius: 4px; direction: ltr; display: inline-block; }
+    .info-box { background: #f0f4f8; padding: 15px; border-radius: 6px; margin: 15px 0; }
+    .practical-card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      max-width: 600px;
+    }
+    .practical-card input, .practical-card textarea, .practical-card select, .practical-card button {
+      padding: 10px;
+      font-size: 15px;
+      margin: 5px 0;
+      border-radius: 6px;
+    }
+    .practical-card input[type="text"], .practical-card textarea, .practical-card select {
+      width: 100%;
+      border: 1px solid #ccc;
+    }
+    .practical-card button {
+      cursor: pointer;
+      border: none;
+      color: #fff;
+      background: #1a365d;
+      font-weight: bold;
+    }
+    .practical-card button.danger { background: #c1121f; }
+    .practical-card ul { list-style: none; padding: 0; margin-top: 15px; }
+    .practical-card li {
+      background: #f1f3f5;
+      padding: 10px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge { background: #e9c46a; padding: 6px 10px; border-radius: 5px; display: inline-block; font-weight: bold; }
+    .c1-theme .theory-card { border-right-color: #1e6091; }
+    .c1-theme .theory-card h1, .c1-theme .theory-card h2 { color: #1e6091; }
+    .c1-theme .practical-card button { background: #1e6091; }
+    .c2-theme .theory-card { border-right-color: #2a9d8f; }
+    .c2-theme .theory-card h1, .c2-theme .theory-card h2 { color: #2a9d8f; }
+    .c2-theme .practical-card button { background: #2a9d8f; }
+    .c3-theme .theory-card { border-right-color: #6a4c93; }
+    .c3-theme .theory-card h1, .c3-theme .theory-card h2 { color: #6a4c93; }
+    .c3-theme .practical-card button { background: #6a4c93; }
+    .c4-theme .theory-card { border-right-color: #0769ad; }
+    .c4-theme .theory-card h1, .c4-theme .theory-card h2 { color: #0769ad; }
+    .c4-theme .practical-card button { background: #0769ad; }
+    pre { background: #1d1e22; color: #a8ff60; padding: 12px; border-radius: 6px; overflow-x: auto; direction: ltr; }
+    .jq-section {
+      background: #fff;
+      padding: 18px;
+      margin-bottom: 16px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      border-right: 5px solid #0769ad;
+    }
+    .jq-section h3 { margin-top: 0; color: #0769ad; }
+    .jq-section button {
+      padding: 8px 14px;
+      font-size: 14px;
+      margin: 4px 2px;
+      border: none;
+      border-radius: 6px;
+      background: #0769ad;
+      color: #fff;
+      cursor: pointer;
+    }
+    .jq-section button:hover { background: #055288; }
+    .jq-section button.secondary { background: #2a9d8f; }
+    .jq-section button.danger { background: #c1121f; }
+    .jq-section input[type="text"] {
+      padding: 8px 10px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      width: 240px;
+    }
+    .jq-box {
+      margin-top: 12px;
+      padding: 15px;
+      background: #e9f2f9;
+      border: 1px dashed #0769ad;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .highlight {
+      background: #ffe066 !important;
+      color: #000 !important;
+      border: 2px solid #f59f00 !important;
+      transform: scale(1.02);
+    }
+    .jq-section ul { padding-right: 20px; }
+    .jq-section li {
+      background: #f1f3f5;
+      margin: 6px 0;
+      padding: 8px 12px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    code { background: #eee; padding: 2px 6px; border-radius: 4px; direction: ltr; display: inline-block; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ================= الصفحة الرئيسية ================= -->
+  <div id="home" class="page active">
+    <div class="header-academic">
+      <div class="university-title">جامعة العلوم والتكنولوجيا | قسم تقنية المعلومات وحوسبة الويب</div>
+      <div class="course-title">مقرر: تقنيات وتطوير تطبيقات الويب (Web Technologies)</div>
+      <div class="lab-title">المعمل الثالث: معمارية حفظ الحالة (Web Storage & Cookies) وأساسيات مكتبة (jQuery)</div>
+    </div>
+
+    <div class="intro-paragraph">
+      <strong>دليل دراسة المعمل:</strong>
+      تم إعداد المحتوى الأكاديمي والعملي لهذا المعمل وفق منهجية تعليمية رصينة؛ حيث تشتمل كل وحدة على
+      <strong>محاضرة نظرية تفصيلية</strong> تشرح المفاهيم المعمارية، وتبادل الترويسات، والأمن البرمجي، مدعومة بأمثلة واقعية.
+      وفي نهاية كل محاضرة يوجد زر مباشر للانتقال إلى <strong>الواجهة التطبيقية التفاعلية</strong> لتطبيق المهارات المكتسبة عملياً.
+    </div>
+
+    <div class="modules-list">
+      <div class="module-card c1">
+        <div class="module-header">
+          <h3 class="module-title">1. التخزين المحلي الدائم (localStorage API)</h3>
+          <span class="module-badge">المحاضرة الأولى</span>
+        </div>
+        <div class="module-desc">
+          دراسة التخزين الدائم على جانب العميل، حل مشكلة بروتوكول HTTP عديم الحالة، سعة التخزين (5-10MB)، الدوال الأربع (CRUD)، التسلسل عبر JSON، والاعتبارات الأمنية لحماية التطبيق من ثغرات XSS.
+        </div>
+        <div class="module-actions">
+          <button class="btn-theory" onclick="showPage('ls-theory')">بدء المحاضرة النظرية ➔</button>
+          <button class="btn-practical" style="color:#1a365d;border-color:#1a365d;" onclick="showPage('ls-practical')">التطبيق العملي: قائمة مهام الطالب</button>
+        </div>
+      </div>
+
+      <div class="module-card c2">
+        <div class="module-header">
+          <h3 class="module-title">2. تخزين بيانات الجلسة المؤقتة (sessionStorage API)</h3>
+          <span class="module-badge">المحاضرة الثانية</span>
+        </div>
+        <div class="module-desc">
+          دراسة معمارية الجلسة المرتبطة بتبويب المتصفح الواحد (Tab-Isolated Context)، سلوك الصمود عند التحديث (F5) والمحو التلقائي عند إغلاق التبويب، وتطبيقات النماذج متعددة الخطوات ومسودات الأمان المؤقتة.
+        </div>
+        <div class="module-actions">
+          <button class="btn-theory" style="background-color:#234e52;" onclick="showPage('ss-theory')">بدء المحاضرة النظرية ➔</button>
+          <button class="btn-practical" style="color:#234e52;border-color:#234e52;" onclick="showPage('ss-practical')">التطبيق العملي: حفظ المسودة المؤقتة</button>
+        </div>
+      </div>
+
+      <div class="module-card c3">
+        <div class="module-header">
+          <h3 class="module-title">3. معمارية ملفات تعريف الارتباط (HTTP Cookies)</h3>
+          <span class="module-badge">المحاضرة الثالثة</span>
+        </div>
+        <div class="module-desc">
+          النشأة التاريخية عام 1994، تبادل الترويسات الشبكية (Set-Cookie و Cookie Headers)، سعة 4KB، خصائص التحكم بالعمر الزمني (Max-Age و Expires)، رايات الأمان العظمى (HttpOnly, Secure, SameSite)، واستراتيجيات الإلغاء والحذف البرمجي.
+        </div>
+        <div class="module-actions">
+          <button class="btn-theory" style="background-color:#553c9a;" onclick="showPage('ck-theory')">بدء المحاضرة النظرية ➔</button>
+          <button class="btn-practical" style="color:#553c9a;border-color:#553c9a;" onclick="showPage('ck-practical')">التطبيق العملي: تفضيلات المستخدم</button>
+        </div>
+      </div>
+
+      <div class="module-card c4">
+        <div class="module-header">
+          <h3 class="module-title">4. أساسيات ومعمارية مكتبة (jQuery Fundamentals)</h3>
+          <span class="module-badge">المحاضرة الرابعة</span>
+        </div>
+        <div class="module-desc">
+          نشأة المكتبة عام 2006 لحل كابوس توافق المتصفحات، القاعدة الذهبية $(selector).action()، كائن التغليف (Wrapper Object)، حدث $(document).ready()، دوال التلاعب بالمحتوى والأنماط، محرك التأثيرات والانتقالات، وتفويض الأحداث (Event Delegation) للعناصر الديناميكية.
+        </div>
+        <div class="module-actions">
+          <button class="btn-theory" style="background-color:#0769ad;" onclick="showPage('jq-theory')">بدء المحاضرة النظرية ➔</button>
+          <button class="btn-practical" style="color:#0769ad;border-color:#0769ad;" onclick="showPage('jq-practical')">التطبيق العملي: معمل jQuery التفاعلي</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-academic">
+      تم إعداد وتطوير المحاضرات والواجهات العملية وفق المعايير الأكاديمية الرسمية لمقرر تطوير تطبيقات الويب.
+    </div>
+  </div>
+
+  <!-- ================= 1. localStorage - نظري ================= -->
+  <div id="ls-theory" class="page c1-theme">
+    <div class="theory-card">
+      <span class="back-btn" onclick="showPage('home')">← العودة للصفحة الرئيسية</span>
+      <h1>المحاضرة النظرية: التخزين المحلي الدائم (localStorage)</h1>
+
+      <h2>1. ما هو localStorage؟</h2>
+      <p>هو واجهة برمجية (API) في متصفح الويب تسمح بتخزين بيانات نصية على جهاز المستخدم بشكل دائم. يحل مشكلة بروتوكول HTTP عديم الحالة (Stateless) الذي لا يتذكر المستخدم بين الطلبات.</p>
+
+      <h2>2. سعة التخزين</h2>
+      <div class="info-box"><strong>السعة:</strong> حوالي 5-10 ميجابايت لكل نطاق (Domain).</div>
+
+      <h2>3. الدوال الأربع الأساسية (CRUD)</h2>
+      <ul>
+        <li><code>localStorage.setItem(key, value)</code> — إضافة أو تحديث قيمة</li>
+        <li><code>localStorage.getItem(key)</code> — قراءة قيمة</li>
+        <li><code>localStorage.removeItem(key)</code> — حذف قيمة محددة</li>
+        <li><code>localStorage.clear()</code> — مسح كل البيانات</li>
+      </ul>
+
+      <h2>4. التسلسل عبر JSON</h2>
+      <p>لأن localStorage يخزن النصوص فقط، نستخدم <code>JSON.stringify()</code> لتحويل الكائنات إلى نصوص، و<code>JSON.parse()</code> لاسترجاعها.</p>
+
+      <h2>5. الاعتبارات الأمنية</h2>
+      <p>لا تخزن بيانات حساسة (كلمات المرور، رموز الجلسات) في localStorage لأنه عرضة لثغرات XSS.</p>
+
+      <button class="btn-theory" style="background-color:#1e6091;" onclick="showPage('ls-practical')">الانتقال إلى التطبيق العملي ➔</button>
+    </div>
+  </div>
+
+  <!-- ================= 1. localStorage - عملي ================= -->
+  <div id="ls-practical" class="page c1-theme">
+    <span class="back-btn" onclick="showPage('ls-theory')">← العودة إلى المحاضرة النظرية</span>
+    <div class="practical-card">
+      <h2>تطبيق localStorage: قائمة مهام الطالب</h2>
+      <p>أضف مهامك، ثم أعد تحميل الصفحة أو أغلق المتصفح وافتحه مجددًا.</p>
+      <input type="text" id="taskInput" placeholder="اكتب مهمة جديدة..." />
+      <button onclick="addTask()">إضافة</button>
+      <button class="danger" onclick="clearAllTasks()">مسح الكل</button>
+      <ul id="taskList"></ul>
+    </div>
+  </div>
+
+  <!-- ================= 2. sessionStorage - نظري ================= -->
+  <div id="ss-theory" class="page c2-theme">
+    <div class="theory-card">
+      <span class="back-btn" onclick="showPage('home')">← العودة للصفحة الرئيسية</span>
+      <h1>المحاضرة النظرية: تخزين بيانات الجلسة المؤقتة (sessionStorage)</h1>
+
+      <h2>1. ما هو sessionStorage؟</h2>
+      <p>واجهة تخزين مؤقتة مرتبطة بتبويب المتصفح الواحد (Tab-Isolated Context). تنتهي صلاحيتها تلقائياً عند إغلاق التبويب.</p>
+
+      <h2>2. الفرق بينه وبين localStorage</h2>
+      <div class="info-box">
+        <ul>
+          <li><strong>localStorage:</strong> يبقى حتى بعد إغلاق المتصفح.</li>
+          <li><strong>sessionStorage:</strong> يُمسح عند إغلاق التبويب.</li>
+          <li>كل تبويب له جلسة منفصلة (لا تشارك البيانات).</li>
+        </ul>
+      </div>
+
+      <h2>3. سلوك الصمود عند التحديث (F5)</h2>
+      <p>البيانات تبقى محفوظة عند تحديث الصفحة، ولكنها تُمسح فور إغلاق التبويب.</p>
+
+      <h2>4. التطبيقات العملية</h2>
+      <ul>
+        <li>النماذج متعددة الخطوات (Multi-step Forms).</li>
+        <li>مسودات الأمان المؤقتة.</li>
+        <li>حفظ حالة التصفح المؤقتة.</li>
+      </ul>
+
+      <h2>5. الدوال الأساسية</h2>
+      <p>نفس دوال localStorage: <code>setItem</code>, <code>getItem</code>, <code>removeItem</code>, <code>clear</code>.</p>
+
+      <button class="btn-theory" style="background-color:#2a9d8f;" onclick="showPage('ss-practical')">الانتقال إلى التطبيق العملي ➔</button>
+    </div>
+  </div>
+
+  <!-- ================= 2. sessionStorage - عملي ================= -->
+  <div id="ss-practical" class="page c2-theme">
+    <span class="back-btn" onclick="showPage('ss-theory')">← العودة إلى المحاضرة النظرية</span>
+    <div class="practical-card">
+      <h2>تطبيق sessionStorage: حفظ صفحة مؤقتة</h2>
+      <p>عدد مرات تحديث هذا التبويب: <span class="badge" id="visitCounter">0</span></p>
+      <p>اكتب بياناتك، اضغط F5 (ستبقى)، ثم افتح نفس الرابط في تبويب جديد (ستبدأ من الصفر).</p>
+      <input type="text" id="fullName" oninput="saveDraft()" placeholder="الاسم الكامل" />
+      <textarea id="notes" rows="4" oninput="saveDraft()" placeholder="ملاحظات..."></textarea>
+      <button onclick="submitForm()">إرسال النموذج ومسح الجلسة</button>
+    </div>
+  </div>
+
+  <!-- ================= 3. Cookies - نظري ================= -->
+  <div id="ck-theory" class="page c3-theme">
+    <div class="theory-card">
+      <span class="back-btn" onclick="showPage('home')">← العودة للصفحة الرئيسية</span>
+      <h1>المحاضرة النظرية: معمارية ملفات تعريف الارتباط (HTTP Cookies)</h1>
+
+      <h2>1. النشأة التاريخية</h2>
+      <p>ظهرت عام 1994 على يد لو مونتولي لحل مشكلة تذكر حالة المستخدم في بروتوكول HTTP عديم الحالة.</p>
+
+      <h2>2. تبادل الترويسات الشبكية</h2>
+      <div class="info-box">
+        <ul>
+          <li><strong>Set-Cookie:</strong> يرسله الخادم للمتصفح لتخزين الكوكي.</li>
+          <li><strong>Cookie Header:</strong> يرسله المتصفح مع كل طلب للخادم.</li>
+        </ul>
+      </div>
+
+      <h2>3. السعة</h2>
+      <p>4 كيلوبايت فقط لكل كوكي، ويُرسل مع كل طلب HTTP (مما يستهلك من عرض النطاق).</p>
+
+      <h2>4. خصائص التحكم بالعمر الزمني</h2>
+      <ul>
+        <li><code>Max-Age</code> — العمر بالثواني.</li>
+        <li><code>Expires</code> — تاريخ الانتهاء المطلق.</li>
+        <li>بدون هاتين الخاصيتين، يُعتبر الكوكي جلسة (Session Cookie).</li>
+      </ul>
+
+      <h2>5. رايات الأمان العظمى</h2>
+      <ul>
+        <li><code>HttpOnly</code> — يمنع الوصول للكوكي عبر JavaScript (حماية من XSS).</li>
+        <li><code>Secure</code> — يُرسل فقط عبر HTTPS.</li>
+        <li><code>SameSite</code> — يحمي من هجمات CSRF.</li>
+      </ul>
+
+      <h2>6. الحذف البرمجي</h2>
+      <p>لحذف كوكي، نعيد تعيينه بقيمة فارغة و<code>max-age=0</code>.</p>
+
+      <button class="btn-theory" style="background-color:#6a4c93;" onclick="showPage('ck-practical')">الانتقال إلى التطبيق العملي ➔</button>
+    </div>
+  </div>
+
+  <!-- ================= 3. Cookies - عملي ================= -->
+  <div id="ck-practical" class="page c3-theme">
+    <span class="back-btn" onclick="showPage('ck-theory')">← العودة إلى المحاضرة النظرية</span>
+    <div class="practical-card">
+      <h2>تطبيق Cookies: تفضيلات المستخدم بعمر زمني</h2>
+      <p>سيتم حفظ الكوكي لمدة <strong>30 ثانية</strong> فقط لتجربة انتهاء الصلاحية أمام الطلاب.</p>
+      <input type="text" id="username" placeholder="اسم المستخدم" />
+      <select id="themeSelect">
+        <option value="light">الوضع النهاري (Light)</option>
+        <option value="dark">الوضع الليلي (Dark)</option>
+      </select>
+      <br>
+      <button onclick="savePreferences()">حفظ الكوكيز (30 ثانية)</button>
+      <button onclick="showCookies()">تحديث العرض</button>
+      <button class="danger" onclick="deleteCookies()">حذف الكوكيز فورًا</button>
+      <button onclick="cookieRiskDemo()">محاكاة خطر الكوكي</button>
+      <h4>محتوى document.cookie الحالي:</h4>
+      <pre id="cookieOutput">لا توجد كوكيز محفوظة</pre>
+    </div>
+  </div>
+
+  <!-- ================= 4. jQuery - نظري ================= -->
+  <div id="jq-theory" class="page c4-theme">
+    <div class="theory-card">
+      <span class="back-btn" onclick="showPage('home')">← العودة للصفحة الرئيسية</span>
+      <h1>المحاضرة النظرية: أساسيات ومعمارية مكتبة jQuery</h1>
+
+      <h2>1. النشأة</h2>
+      <p>ظهرت مكتبة jQuery عام 2006 على يد John Resig لحل مشكلة توافق المتصفحات (Browser Compatibility) وتسهيل التعامل مع DOM.</p>
+
+      <h2>2. القاعدة الذهبية</h2>
+      <div class="info-box">
+        <code>$(selector).action()</code>
+        <p>اختر العنصر (Select) ثم نفّذ عليه الحدث أو الدالة (Action).</p>
+      </div>
+
+      <h2>3. كائن التغليف (Wrapper Object)</h2>
+      <p>عند استخدام <code>$()</code>، نعيد كائن jQuery يحتوي على العناصر المحددة مع دوال إضافية.</p>
+
+      <h2>4. حدث $(document).ready()</h2>
+      <p>يضمن تنفيذ الكود بعد تحميل مستند HTML بالكامل قبل التعامل مع العناصر.</p>
+
+      <h2>5. دوال التلاعب بالمحتوى والأنماط</h2>
+      <ul>
+        <li><code>.text()</code> — قراءة/تغيير النص</li>
+        <li><code>.html()</code> — قراءة/تغيير HTML</li>
+        <li><code>.css()</code> — تغيير الأنماط</li>
+        <li><code>.addClass()</code> / <code>.toggleClass()</code> — إدارة الفئات</li>
+      </ul>
+
+      <h2>6. محرك التأثيرات والانتقالات</h2>
+      <p>دوال جاهزة مثل <code>.hide()</code>, <code>.show()</code>, <code>.fadeToggle()</code>, <code>.slideToggle()</code>.</p>
+
+      <h2>7. تفويض الأحداث (Event Delegation)</h2>
+      <p>استخدام <code>.on()</code> مع عناصر ديناميكية لضمان عمل الأحداث على العناصر المضافة حديثاً.</p>
+
+      <button class="btn-theory" style="background-color:#0769ad;" onclick="showPage('jq-practical')">الانتقال إلى التطبيق العملي ➔</button>
+    </div>
+  </div>
+
+  <!-- ================= 4. jQuery - عملي ================= -->
+  <div id="jq-practical" class="page c4-theme">
+    <span class="back-btn" onclick="showPage('jq-theory')">← العودة إلى المحاضرة النظرية</span>
+
+    <h1 style="text-align:center;color:#0769ad;">تطبيق عملي: أساسيات مكتبة jQuery</h1>
+    <p style="text-align:center;color:#555;">القاعدة الذهبية: <code>$(selector).action()</code></p>
+
+    <div class="jq-section">
+      <h3>1. المحددات وتغيير النصوص والتنسيق</h3>
+      <p id="demoText">هذا نص تجريبي يمكن تغييره أو تنسيقه بسطر واحد في jQuery.</p>
+      <button id="btnChangeText">تغيير النص (.text)</button>
+      <button id="btnChangeHtml">إضافة HTML (.html)</button>
+      <button id="btnToggleClass" class="secondary">تبديل التنسيق (.toggleClass)</button>
+      <button id="btnCss" class="danger">تغيير اللون (.css)</button>
+    </div>
+
+    <div class="jq-section">
+      <h3>2. التأثيرات البصرية</h3>
+      <button id="btnHide">إخفاء (.hide)</button>
+      <button id="btnShow">إظهار (.show)</button>
+      <button id="btnFade" class="secondary">تلاشي (.fadeToggle)</button>
+      <button id="btnSlide" class="secondary">انزلاق (.slideToggle)</button>
+      <div id="effectBox" class="jq-box">صندوق التأثيرات — راقب كيف يتفاعل مع دوال jQuery!</div>
+    </div>
+
+    <div class="jq-section">
+      <h3>3. الأحداث التفاعلية</h3>
+      <input type="text" id="liveInput" placeholder="اكتب اسمك هنا..." />
+      <p>المعاينة الفورية: <strong id="livePreview">---</strong></p>
+    </div>
+
+    <div class="jq-section">
+      <h3>4. إضافة وحذف العناصر ديناميكيًا</h3>
+      <input type="text" id="studentItem" placeholder="أدخل اسم طالب جديد..." />
+      <button id="btnAddStudent">إضافة (.append)</button>
+      <ul id="studentsList">
+        <li><span>أحمد علي</span> <button class="danger delete-btn">حذف</button></li>
+        <li><span>سارة محمد</span> <button class="danger delete-btn">حذف</button></li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<script>
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById(pageId).classList.add('active');
+  window.scrollTo(0, 0);
+  if (pageId === 'ss-practical') { initSessionPage(); }
+  if (pageId === 'ls-practical') { renderTasks(); }
+  if (pageId === 'ck-practical') { applyTheme(); showCookies(); }
+}
+
+/* ============ 1. localStorage ============ */
+const STORAGE_KEY = "student_tasks";
+
+function getTasks() {
+  const data = localStorage.getItem(STORAGE_KEY);
+  if (data !== null) { return JSON.parse(data); }
+  return [];
+}
+
+function renderTasks() {
+  const tasks = getTasks();
+  const list = document.getElementById("taskList");
+  if (!list) return;
+  list.innerHTML = "";
+  for (let i = 0; i < tasks.length; i++) {
+    const li = document.createElement("li");
+    li.innerHTML = '<span>' + tasks[i] + '</span><button class="danger" onclick="deleteTask(' + i + ')">حذف</button>';
+    list.appendChild(li);
+  }
+}
+
+function addTask() {
+  const input = document.getElementById("taskInput");
+  const text = input.value.trim();
+  if (!text) return;
+  const tasks = getTasks();
+  tasks.push(text);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  input.value = "";
+  renderTasks();
+}
+
+function deleteTask(index) {
+  const tasks = getTasks();
+  tasks.splice(index, 1);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  renderTasks();
+}
+
+function clearAllTasks() {
+  localStorage.removeItem(STORAGE_KEY);
+  renderTasks();
+}
+
+/* ============ 2. sessionStorage ============ */
+function initSessionPage() {
+  let savedCount = sessionStorage.getItem("tab_reloads");
+  let count;
+  if (savedCount === null) {
+    count = 0;
+  } else {
+    count = Number(savedCount);
+  }
+  count = count + 1;
+  sessionStorage.setItem("tab_reloads", count);
+  const counterEl = document.getElementById("visitCounter");
+  if (counterEl) counterEl.textContent = count;
+
+  const fullName = document.getElementById("fullName");
+  const notes = document.getElementById("notes");
+  if (fullName) fullName.value = sessionStorage.getItem("draft_name") || "";
+  if (notes) notes.value = sessionStorage.getItem("draft_notes") || "";
+}
+
+function saveDraft() {
+  const fullName = document.getElementById("fullName");
+  const notes = document.getElementById("notes");
+  if (fullName) sessionStorage.setItem("draft_name", fullName.value);
+  if (notes) sessionStorage.setItem("draft_notes", notes.value);
+}
+
+function submitForm() {
+  alert("تم إرسال البيانات بنجاح!");
+  sessionStorage.clear();
+  const fullName = document.getElementById("fullName");
+  const notes = document.getElementById("notes");
+  if (fullName) fullName.value = "";
+  if (notes) notes.value = "";
+}
+
+/* ============ 3. Cookies ============ */
+function setCookie(name, value, maxAgeSeconds) {
+  document.cookie = encodeURIComponent(name) + "=" + encodeURIComponent(value) + "; max-age=" + maxAgeSeconds + "; path=/";
+}
+
+function getCookie(name) {
+  const cookies = document.cookie.split("; ");
+  for (let i = 0; i < cookies.length; i++) {
+    const item = cookies[i];
+    const parts = item.split("=");
+    const key = parts[0];
+    const val = parts[1];
+    if (decodeURIComponent(key) === name) {
+      return decodeURIComponent(val || "");
+    }
+  }
+  return null;
+}
+
+function savePreferences() {
+  const user = document.getElementById("username").value.trim() || "زائر";
+  const theme = document.getElementById("themeSelect").value;
+  setCookie("user_name", user, 30);
+  setCookie("site_theme", theme, 30);
+  applyTheme();
+  showCookies();
+}
+
+function deleteCookies() {
+  setCookie("user_name", "", 0);
+  setCookie("site_theme", "", 0);
+  applyTheme();
+  showCookies();
+}
+
+function applyTheme() {
+  const theme = getCookie("site_theme");
+  if (theme === "dark") {
+    document.body.style.background = "#222831";
+  } else {
+    document.body.style.background = "#fcfcfc";
+  }
+}
+
+function showCookies() {
+  const output = document.getElementById("cookieOutput");
+  if (!output) return;
+  if (document.cookie !== "") {
+    output.textContent = document.cookie;
+  } else {
+    output.textContent = "لا توجد كوكيز (إما لم تُحفظ أو انتهت مدتها)";
+  }
+}
+
+function cookieRiskDemo() {
+  const currentTime = new Date().toLocaleTimeString();
+  const screenSize = screen.width + "x" + screen.height;
+  const browserLang = navigator.language;
+  const pageUrl = window.location.href;
+  const infoValue = "Time=" + currentTime + " | Screen=" + screenSize + " | Lang=" + browserLang + " | URL=" + pageUrl;
+  setCookie("demo_track_info", infoValue, 30);
+  const output = document.getElementById("cookieOutput");
+  if (output !== null) {
+    output.textContent = document.cookie + "\n\n" +
+      "- الوقت: " + currentTime + "\n" +
+      "- مقاس الشاشة: " + screenSize + "\n" +
+      "- لغة المتصفح: " + browserLang + "\n" +
+      "- الرابط الحالي: " + pageUrl + "\n" +
+      "- الرسالة: لا تقبل الكوكيز عشوائيًا في أي موقع؛ فالكوكي قد يُستغل في التتبع أو سرقة الجلسة إذا لم يُحمَ جيدًا.";
+  } else {
+    showCookies();
+  }
+}
+
+/* ============ 4. jQuery ============ */
+$(document).ready(function () {
+  $("#btnChangeText").click(function () {
+    $("#demoText").text("تم تغيير النص بنجاح باستخدام دالة .text()!");
+  });
+
+  $("#btnChangeHtml").click(function () {
+    $("#demoText").html("تم إدراج <u>تنسيق HTML</u> و <strong>نص عريض</strong> باستخدام .html()!");
+  });
+
+  $("#btnToggleClass").click(function () {
+    $("#demoText").toggleClass("highlight");
+  });
+
+  $("#btnCss").click(function () {
+    $("#demoText").css({
+      "color": "#c1121f",
+      "font-size": "18px",
+      "font-weight": "bold"
+    });
+  });
+
+  $("#btnHide").click(function () {
+    $("#effectBox").hide(400);
+  });
+
+  $("#btnShow").click(function () {
+    $("#effectBox").show(400);
+  });
+
+  $("#btnFade").click(function () {
+    $("#effectBox").fadeToggle(500);
+  });
+
+  $("#btnSlide").click(function () {
+    $("#effectBox").slideToggle(500);
+  });
+
+  $("#liveInput").on("keyup", function () {
+    let value = $(this).val();
+    if (value !== "") {
+      $("#livePreview").text(value);
+    } else {
+      $("#livePreview").text("---");
+    }
+  });
+
+  $("#liveInput").focus(function () {
+    $(this).css("background-color", "#fff9db");
+  });
+
+  $("#liveInput").blur(function () {
+    $(this).css("background-color", "#ffffff");
+  });
+
+  $("#btnAddStudent").click(function () {
+    let name = $("#studentItem").val().trim();
+    if (name === "") {
+      return;
+    }
+    $("#studentsList").append(
+      "<li><span>" + name + "</span> <button class='danger delete-btn'>حذف</button></li>"
+    );
+    $("#studentItem").val("");
+  });
+
+  $("#studentsList").on("click", ".delete-btn", function () {
+    $(this).parent().fadeOut(300, function () {
+      $(this).remove();
+    });
+  });
+});
+
+/* ============ التشغيل الأولي ============ */
+renderTasks();
+</script>
+
+</body>
+</html>
